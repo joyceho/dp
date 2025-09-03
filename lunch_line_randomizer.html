@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lunch Line Randomizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .date-display {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1em;
+            font-weight: 400;
+        }
+
+        .joke-section {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 24px;
+            margin-bottom: 40px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .joke-title {
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .joke-text {
+            font-size: 1em;
+            color: #34495e;
+            font-style: italic;
+        }
+
+        .line-section {
+            margin-bottom: 40px;
+        }
+
+        .line-title {
+            color: #2c3e50;
+            margin-bottom: 24px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .student-card {
+            background: #3498db;
+            color: white;
+            padding: 16px 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .student-card:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .position-number {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            display: inline-block;
+            margin-bottom: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .shuffle-btn {
+            display: block;
+            margin: 0 auto 40px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1em;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .shuffle-btn:hover {
+            background: #34495e;
+            transform: translateY(-1px);
+        }
+
+        .shuffle-btn:active {
+            transform: translateY(0);
+        }
+
+        .stats-section {
+            border-top: 1px solid #ecf0f1;
+            padding-top: 30px;
+            margin-top: 20px;
+        }
+
+        .stats-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #3498db;
+            display: block;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .position-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .position-stats h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .position-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+            gap: 8px;
+        }
+
+        .position-item {
+            text-align: center;
+            padding: 8px 4px;
+            background: white;
+            border-radius: 4px;
+            font-size: 0.8em;
+            border: 1px solid #e9ecef;
+        }
+
+        .position-item .student {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .position-item .count {
+            color: #7f8c8d;
+            font-size: 0.75em;
+        }
+
+        .reset-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            margin-top: 15px;
+        }
+
+        .reset-btn:hover {
+            background: #c0392b;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #95a5a6;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .student-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+                gap: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .position-grid {
+                grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Lunch Line Randomizer</h1>
+        <div class="date-display" id="dateDisplay"></div>
+        
+        <div class="joke-section">
+            <div class="joke-title">Daily Joke</div>
+            <div class="joke-text" id="jokeText"></div>
+        </div>
+        
+        <div class="line-section">
+            <div class="line-title">Today's Lunch Line Order</div>
+            <div class="student-grid" id="studentGrid"></div>
+            <button class="shuffle-btn" onclick="shuffleLine()">Shuffle Line</button>
+        </div>
+
+        <div class="stats-section">
+            <div class="stats-title">Statistics</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" id="totalShuffles">0</span>
+                    <div class="stat-label">Total Shuffles</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="avgPosition">0</span>
+                    <div class="stat-label">Avg Position</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="mostFrequentFirst">-</span>
+                    <div class="stat-label">Most Often First</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="mostFrequentLast">-</span>
+                    <div class="stat-label">Most Often Last</div>
+                </div>
+            </div>
+
+            <div class="position-stats">
+                <h4>Position Frequency by Student</h4>
+                <div class="position-grid" id="positionGrid"></div>
+                <button class="reset-btn" onclick="resetStats()">Reset All Statistics</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Statistics are saved locally in your browser
+    </div>
+
+    <script>
+        const jokes = [
+            "Why don't scientists trust atoms? Because they make up everything! Just like how you all make up this amazing class!",
+            "What do you call a fake noodle? An impasta! Hope lunch today is more authentic!",
+            "Why did the math book look so sad? Because it had too many problems! Unlike you all - you're solutions!",
+            "What do you call a bear with no teeth? A gummy bear! Speaking of gummy, hope lunch isn't too chewy!",
+            "Why don't eggs tell jokes? They'd crack each other up! Just like this class does!",
+            "What do you call a dinosaur that crashes his car? Tyrannosaurus Wrecks! Drive safely to lunch!",
+            "Why did the scarecrow win an award? He was outstanding in his field! Just like you'll be outstanding in line!",
+            "What do you call a sleeping bull? A bulldozer! Hope you're not dozing off before lunch!",
+            "Why don't scientists trust stairs? Because they're always up to something! Speaking of up, line up!",
+            "What do you call a fish wearing a crown? A king fish! You're all royalty in this classroom!",
+            "Why did the cookie go to the doctor? Because it felt crumbly! Hope lunch makes you feel whole!",
+            "What do you call a cow with no legs? Ground beef! Let's hope lunch is more a-moo-sing!",
+            "Why did the banana go to the doctor? It wasn't peeling well! Hope you're all a-peel-ing today!",
+            "What do you call a pig that does karate? A pork chop! Chop chop, let's get to lunch!",
+            "Why don't skeletons fight each other? They don't have the guts! But you all have the guts to learn!",
+            "What do you call a belt made of watches? A waist of time! But this line-up isn't!",
+            "Why did the coffee file a police report? It got mugged! Hope your lunch doesn't get stolen!",
+            "What do you call a factory that makes good products? A satisfactory! This class is very satisfactory!",
+            "Why did the bicycle fall over? It was two-tired! Hope you're not too tired for lunch!",
+            "What do you call a cheese that isn't yours? Nacho cheese! But this lunch line is nacho average line!",
+            "Why don't oysters donate? Because they are shellfish! But you all share so well!",
+            "What do you call a sleeping bull in a library? A bull-dozer! Shhh, let's quietly go to lunch!",
+            "Why did the golfer bring two pairs of pants? In case he got a hole in one! Hope lunch fills any holes in your hunger!",
+            "What do you call a dog magician? A labracadabrador! You all are magical students!",
+            "Why don't scientists trust atoms? Because they make up everything! But your friendship is real!",
+            "What do you call a bear in the rain? A drizzly bear! Rain or shine, lunch time!",
+            "Why did the computer go to the doctor? It had a virus! Hope your appetite is healthy!",
+            "What do you call a cow that can play a musical instrument? A moo-sician! You all make beautiful music together!",
+            "Why don't eggs tell each other jokes? They'd crack up! Just like how you crack me up!"
+        ];
+
+        let currentStudentOrder = [];
+        let shuffleHistory = [];
+        let positionStats = {};
+
+        // Initialize position stats
+        for (let student = 1; student <= 29; student++) {
+            positionStats[student] = {};
+            for (let position = 1; position <= 29; position++) {
+                positionStats[student][position] = 0;
+            }
+        }
+
+        function loadStats() {
+            const savedHistory = localStorage.getItem('lunchLineHistory');
+            const savedStats = localStorage.getItem('lunchLineStats');
+            
+            if (savedHistory) {
+                shuffleHistory = JSON.parse(savedHistory);
+            }
+            
+            if (savedStats) {
+                positionStats = JSON.parse(savedStats);
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('lunchLineHistory', JSON.stringify(shuffleHistory));
+            localStorage.setItem('lunchLineStats', JSON.stringify(positionStats));
+        }
+
+        function displayDate() {
+            const today = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('dateDisplay').textContent = today.toLocaleDateString('en-US', options);
+        }
+
+        function getDailyJoke() {
+            const today = new Date();
+            const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+            const jokeIndex = dayOfYear % jokes.length;
+            document.getElementById('jokeText').textContent = jokes[jokeIndex];
+        }
+
+        function getRandomJoke() {
+            const randomIndex = Math.floor(Math.random() * jokes.length);
+            document.getElementById('jokeText').textContent = jokes[randomIndex];
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createStudentGrid() {
+            const grid = document.getElementById('studentGrid');
+            grid.innerHTML = '';
+            
+            currentStudentOrder.forEach((studentNumber, index) => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="position-number">${index + 1}</div>
+                    Student ${studentNumber}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updatePositionStats() {
+            currentStudentOrder.forEach((studentNumber, index) => {
+                const position = index + 1;
+                positionStats[studentNumber][position]++;
+            });
+        }
+
+        function updateStatsDisplay() {
+            // Total shuffles
+            document.getElementById('totalShuffles').textContent = shuffleHistory.length;
+
+            if (shuffleHistory.length === 0) {
+                document.getElementById('avgPosition').textContent = '0';
+                document.getElementById('mostFrequentFirst').textContent = '-';
+                document.getElementById('mostFrequentLast').textContent = '-';
+                return;
+            }
+
+            // Calculate average position across all students
+            let totalPositions = 0;
+            let totalEntries = 0;
+            
+            for (let student = 1; student <= 29; student++) {
+                for (let position = 1; position <= 29; position++) {
+                    const count = positionStats[student][position];
+                    totalPositions += position * count;
+                    totalEntries += count;
+                }
+            }
+            
+            const avgPosition = totalEntries > 0 ? (totalPositions / totalEntries).toFixed(1) : 0;
+            document.getElementById('avgPosition').textContent = avgPosition;
+
+            // Most frequent first and last
+            let maxFirstCount = 0;
+            let mostFrequentFirst = '-';
+            let maxLastCount = 0;
+            let mostFrequentLast = '-';
+
+            for (let student = 1; student <= 29; student++) {
+                if (positionStats[student][1] > maxFirstCount) {
+                    maxFirstCount = positionStats[student][1];
+                    mostFrequentFirst = student;
+                }
+                if (positionStats[student][29] > maxLastCount) {
+                    maxLastCount = positionStats[student][29];
+                    mostFrequentLast = student;
+                }
+            }
+
+            document.getElementById('mostFrequentFirst').textContent = mostFrequentFirst;
+            document.getElementById('mostFrequentLast').textContent = mostFrequentLast;
+
+            // Update position grid
+            updatePositionGrid();
+        }
+
+        function updatePositionGrid() {
+            const grid = document.getElementById('positionGrid');
+            grid.innerHTML = '';
+
+            for (let student = 1; student <= 29; student++) {
+                const item = document.createElement('div');
+                item.className = 'position-item';
+                
+                // Calculate total appearances for this student
+                let totalAppearances = 0;
+                for (let position = 1; position <= 29; position++) {
+                    totalAppearances += positionStats[student][position];
+                }
+
+                item.innerHTML = `
+                    <div class="student">${student}</div>
+                    <div class="count">${totalAppearances}</div>
+                `;
+                grid.appendChild(item);
+            }
+        }
+
+        function shuffleLine() {
+            const students = Array.from({length: 29}, (_, i) => i + 1);
+            currentStudentOrder = shuffleArray(students);
+            
+            // Record in history
+            shuffleHistory.push({
+                timestamp: new Date().toISOString(),
+                order: [...currentStudentOrder]
+            });
+
+            // Update position statistics
+            updatePositionStats();
+            
+            // Save to localStorage
+            saveStats();
+            
+            // Get a new random joke
+            getRandomJoke();
+            
+            createStudentGrid();
+            updateStatsDisplay();
+        }
+
+        function resetStats() {
+            console.log('Reset button clicked'); // Debug line
+            
+            shuffleHistory = [];
+            
+            // Reset position stats
+            positionStats = {};
+            for (let student = 1; student <= 29; student++) {
+                positionStats[student] = {};
+                for (let position = 1; position <= 29; position++) {
+                    positionStats[student][position] = 0;
+                }
+            }
+            
+            // Clear localStorage
+            localStorage.removeItem('lunchLineHistory');
+            localStorage.removeItem('lunchLineStats');
+            
+            updateStatsDisplay();
+            alert('Statistics reset!');
+        }
+
+        function initializePage() {
+            displayDate();
+            getDailyJoke();
+            loadStats();
+            
+            // Create initial random order
+            const students = Array.from({length: 29}, (_, i) => i + 1);
+            currentStudentOrder = shuffleArray(students);
+            createStudentGrid();
+            updateStatsDisplay();
+        }
+
+        // Initialize the page when it loads
+        window.addEventListener('load', initializePage);
+    </script>
+</body>
+</html>
